@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tester — Photobooth</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- FLASH EFFECT -->
+<div id="flash"></div>
+
+<!-- HEADER -->
+<header>
+  <div>
+    <div class="header-title">TESTER</div>
+    <div class="header-sub">photobooth frame tester · 4 shots per session</div>
+  </div>
+</header>
+
+<!-- MAIN GRID -->
+<main>
+
+  <!-- ── LEFT: Camera + Controls ── -->
+  <div class="left-col">
+
+    <!-- Camera card -->
+    <div class="card">
+      <div class="card-header">Live Camera</div>
+      <div class="camera-wrap" id="camera-wrap">
+        <video id="video" autoplay playsinline></video>
+        <canvas id="retakeCanvas"></canvas>
+        <div id="no-cam-msg" style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:.5rem;font-family:'Caveat',cursive;font-size:18px;color:#555;background:#f7f4ee;">
+          📷
+          <span style="font-size:13px;">Allow camera access to begin</span>
+        </div>
+        <div class="shot-badge" id="shot-badge">Shot 1 / 4</div>
+        <div id="countdown-display">
+          <span id="countdown-num">3</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="btn btn-shoot"  id="btn-shoot"  onclick="startCountdown()">📸 Shoot</button>
+        <button class="btn btn-retake" id="btn-retake" onclick="retake()" disabled>↩ Retake</button>
+        <button class="btn btn-next"   id="btn-next"   onclick="nextShot()" disabled>Next →</button>
+      </div>
+
+      <div class="status-bar" id="status-bar">Ready — strike a pose!</div>
+
+      <div class="progress-row">
+        <span>Progress:</span>
+        <div id="progress-dots" style="display:flex;gap:.4rem;"></div>
+      </div>
+    </div>
+
+    <!-- Frame info card (read-only, no upload) -->
+    <div class="card">
+      <div class="card-header">Frame Info</div>
+      <div style="padding:.8rem;">
+        <p style="font-family:'Caveat',cursive;font-size:14px;color:#555;line-height:1.8;">
+          Frame is set in <code style="background:var(--paper2);padding:1px 5px;border:1px solid #ccc;border-radius:3px;font-size:12px;">app.js</code> → <code style="background:var(--paper2);padding:1px 5px;border:1px solid #ccc;border-radius:3px;font-size:12px;">FRAME_CONFIG</code><br>
+          To change frame, update the <strong>url</strong> and <strong>slots</strong> coordinates there.
+        </p>
+        <p id="frame-load-status" style="font-family:'Caveat',cursive;font-size:13px;color:#888;margin-top:.4rem;font-style:italic;">
+          Loading frame…
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── CENTER: Strip Preview ── -->
+  <div class="strip-col">
+    <span class="strip-label">Preview</span>
+    <div class="strip-frame-wrap">
+      <canvas id="strip-canvas"></canvas>
+      <!-- frame-overlay is driven by JS, not manual upload -->
+    </div>
+  </div>
+
+  <!-- ── RIGHT: Shot Thumbnails ── -->
+  <div class="thumbs-col card" style="padding:.8rem;gap:.6rem;display:flex;flex-direction:column;">
+    <div class="card-header" style="margin:-.8rem -.8rem .6rem;">Shots</div>
+
+    <div class="thumb-item active-shot" id="thumb-0">
+      <div class="thumb-empty">01</div>
+      <div class="thumb-num">#1</div>
+    </div>
+    <div class="thumb-item" id="thumb-1">
+      <div class="thumb-empty">02</div>
+      <div class="thumb-num">#2</div>
+    </div>
+    <div class="thumb-item" id="thumb-2">
+      <div class="thumb-empty">03</div>
+      <div class="thumb-num">#3</div>
+    </div>
+    <div class="thumb-item" id="thumb-3">
+      <div class="thumb-empty">04</div>
+      <div class="thumb-num">#4</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- DONE SCREEN -->
+<div id="done-screen">
+  <div class="done-title">Done! ✓</div>
+  <div class="done-strip-wrap">
+    <canvas id="final-canvas"></canvas>
+  </div>
+  <div class="done-actions">
+    <button class="btn btn-download" onclick="downloadStrip()">💾 Download Strip</button>
+    <button class="btn btn-reset"    onclick="resetSession()">↺ New Session</button>
+  </div>
+</div>
+
+<!-- Hidden capture canvas -->
+<canvas id="capture-canvas" style="display:none;"></canvas>
+
+<script src="app.js"></script>
+<script>
+  // Update frame load status indicator
+  window.addEventListener('DOMContentLoaded', () => {
+    const statusEl = document.getElementById('frame-load-status');
+    const check = setInterval(() => {
+      if (typeof frameImg !== 'undefined') {
+        if (frameImg === null) {
+          statusEl.textContent = '⚠ Frame failed to load (CORS or network issue).';
+          statusEl.style.color = '#c00';
+          clearInterval(check);
+        } else if (frameImg.complete && frameImg.naturalWidth > 0) {
+          statusEl.textContent = `✓ Frame loaded (${frameImg.naturalWidth}×${frameImg.naturalHeight}px)`;
+          statusEl.style.color = '#2a7a2a';
+          clearInterval(check);
+        }
+      }
+    }, 500);
+  });
+</script>
+</body>
+</html>
